@@ -19,3 +19,7 @@
 - formal/library-full.html、full-version.md、开始使用.md、studio、scripts 和 regression.cjs 保留完整版实现与开发资料。内置课排课、建库和全量回归需要另备课程库，空目录不能直接运行这些功能。
 
 作者 [赛博小熊猫 Loki](https://hiloki.cn/)
+
+## 开源许可
+
+本仓库的原创代码和文档采用 [MIT 许可证](LICENSE)。第三方课程音频、图片及文稿不在授权范围内。
