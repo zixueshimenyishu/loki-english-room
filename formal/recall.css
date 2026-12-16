@@ -1,0 +1,16 @@
+#recallTools,#recallDue:not(:empty){padding:14px 0;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#recallTools small,#recallDue strong{flex:1 0 100%;color:var(--muted)}
+#recallDue a{color:var(--accent);text-decoration:underline;line-height:2}
+#recallTools button,#recallBox button{min-height:44px;border:1px solid var(--line);background:var(--white);color:var(--ink);padding:9px 14px;border-radius:8px}
+#recallBox{box-sizing:border-box;width:min(94vw,720px);max-height:92dvh;overflow:auto;padding:clamp(16px,4vw,28px);background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+#recallBox::backdrop{background:#101019c9}
+#recallBox h2{font-size:22px;margin:4px 0 14px}
+#recallBox #leaveRecall{float:right}
+#recallBox textarea{display:block;box-sizing:border-box;width:100%;min-height:34dvh;resize:vertical;font:18px/1.7 system-ui;color:var(--ink);padding:12px;background:var(--white);margin:12px 0}
+#recallBox audio{width:100%}
+#recallBox #sendRecall,#recallTools #challenge{background:var(--accent);color:var(--on)}
+#recallBox p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+#recallBox mark{background:#ffdf8a;color:#372609}
+#recallBox #againRecall{margin-top:12px}
+#recallSetting select{min-height:44px;color:var(--ink);background:var(--white);font-size:16px}
+#recallAudio{margin-top:10px}

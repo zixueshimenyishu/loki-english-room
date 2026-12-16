@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>英语精听 · 听写练习室</title>
+  <link rel="stylesheet" href="style.css?v=1216s1">
+  <link rel="stylesheet" href="library.css?v=1216s1">
+<link rel="stylesheet" href="theme.css?v=1216s1"><script src="theme.js"></script><link rel="stylesheet" href="homepage.css?v=8"><link rel="stylesheet" href="recall.css"><script src="recall.js"></script><script src="pace.js?v=1216s1"></script></head>
+<body>
+  <header>
+    <div class="bar">
+      <strong class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>听写练习室</strong>
+      <nav aria-label="课程导航"><button id="showIntro">新手指南</button><a class="choose" href="#courses">课程库</a><a href="index.html" id="back-to-lesson">返回当前课</a></nav>
+    </div>
+  </header>
+  <main>
+<a id="goHome" href="#home" hidden>‹ 返回首页</a>
+<section id="today">
+ <div class="edition">英语精听</div><a id="tape" aria-label="打开当前练习"><img src="tape-press.svg" alt=""></a>
+ <h1 id="heading">今天想怎么练？</h1><p id="welcome"></p>
+ <div id="tasks"></div><div id="homeActions"></div>
+ <button id="beginTest">测测听力　↗</button>
+ <small id="hint">播放原声 → 写下听到的英文 → 提交核对</small>
+</section>
+<div id="recallDue"></div>
+<dialog id="intro" aria-labelledby="introTitle">
+<h2 id="introTitle">从哪里开始？</h2>
+<p><b>1　听原声</b><br>测听力可以只选听感，也可以到课程库直接选一篇。进课后点播放。</p>
+<p><b>2　写下听到的英文</b><br>没听清就点「插入留空」，接着往下写。</p>
+<p><b>3　提交听写，看原文</b><br>核对后再听一遍，试着重写。想换课就点「下一篇」或「选课」。</p>
+<form method="dialog"><button value="close">先看看首页</button><button class="choose" value="go">开始听写</button></form></dialog>
+<dialog id="placement" aria-label="听力选课测试">
+ <form method="dialog"><button>退出测试</button></form>
+ <div id="quiz"><h2 id="step" tabindex="-1" aria-live="polite"></h2>
+ <div id="steps" aria-hidden="true"></div>
+ <p id="prompt"></p>
+ <audio playsinline id="sample" preload="auto"></audio><button id="listen"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="var(--accent)"/><path id="symbol" fill="var(--on)" d="M16 11L29 20L16 29Z"/></svg><b id="playText">播放</b><small id="sampleCount" aria-live="polite"></small></button>
+ <div class="testControls"><label>速度 <select id="sampleRate"></select></label><button id="replaySample" type="button">↺ 从头重听</button></div>
+ <div id="responseMode" role="group" aria-label="选择作答方式">
+ <button id="useFeeling" aria-pressed="true" aria-controls="selfRate">听感自评</button>
+ <button id="useWriting" aria-pressed="false" aria-controls="testWrite"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>听写核对</button>
+ </div>
+ <div id="selfRate">
+ <h3>这一段听懂了多少？</h3>
+ <button data-feel="1">轻松听懂</button>
+ <button data-feel="0.62">有点难，能听懂大意</button>
+ <button data-feel="0.32">只能听懂几个词</button>
+ <button data-feel="0">基本没听懂</button>
+
+ </div>
+ <div id="testWrite" hidden>
+
+ <label for="answer">你的英文听写</label>
+ <textarea id="answer" lang="en" rows="5" spellcheck="false" autocorrect="off" maxlength="800" placeholder="在这里写英文，听不清的词可以用 ___ 代替。"></textarea>
+ <button id="testGap" type="button">插入留空 ___</button></div>
+ <div id="feedback" role="status" tabindex="-1" hidden></div>
+ <button id="testNext" class="accent">提交并核对</button><button id="manualPlan">跳过测试，自己制定计划</button></div><div id="grade"></div>
+</dialog>
+    <section id="personal" tabindex="-1" aria-label="我的练习计划">
+      <output aria-live="polite"></output>
+      <details><summary>定制我的练习室</summary>
+      <form>
+       <label>现在能听懂多少？<select name="level" aria-label="水平"></select></label>
+       <label>每天几分钟？<input type="number" name="minutes" value="20" min="5" max="180" required></label>
+       <label>练习重点<select name="goal"><option>听准细节</option><option>跟读表达</option><option>长句突破</option></select></label>
+       <fieldset><legend>想听什么？可多选</legend><div class="likes"></div></fieldset>
+       <label>跳过的主题（可选）<select name="avoid" multiple size="3"></select></label>
+       <button class="accent" type="submit">生成我的计划</button>
+      </form></details>
+    </section>
+    <details id="courses"><summary>全部课程 <small>30 篇　·　按主题与难度选课</small></summary><div class="routes"><strong>按场景练习</strong><button data-route="日常生活">生活问路</button><button data-route="职场沟通">认识同事</button><button data-route="旅行见闻">出门旅行</button><button data-route="太空探索">科学与太空</button></div>
+    <div class="library-grid">
+      <section aria-label="筛选课程" class="library-filters">
+        <fieldset>
+          <legend>听写难度</legend>
+          <div class="filter-options" id="levels"></div>
+        </fieldset>
+        <fieldset>
+          <legend>兴趣主题</legend>
+          <div class="filter-options" id="interests"></div>
+        </fieldset>
+        <details class="difficulty-note"><summary>怎样选难度？</summary><p>分级依据是这批原声的用词、句长和语速。能听懂大意、又有几处没听清，就适合留下练。起步适合短对话，基础练短句与清晰朗读，进阶练连续叙述，挑战适合长句、快读或专门词汇。仅为库内相对难度。</p></details>
+      </section>
+      <section class="course-index" aria-label="课程目录">
+        <div class="result-bar"><h2>篇目</h2><span id="result-count" role="status"></span></div>
+        <div id="course-list"></div>
+        <p id="empty-catalog" hidden>课程目录未能加载，请解压完整的课程包后再打开本页。</p>
+        <noscript><p>需要启用浏览器的 JavaScript 来选择课程。</p></noscript>
+      </section>
+    </div>
+    </details><audio playsinline id="preview" preload="none"></audio>
+    <p id="audio-message" role="status"></p>
+<section class="extras">
+<details><summary>我的周报</summary><div id="report"></div><button id="downloadReport">保存周报</button></details>
+<details id="importer"><summary>导入自己的音频</summary><p>请用有使用权的音频，配套 SRT / VTT 字幕，或粘贴这一小段的准确原文。字幕有几条就分几段。自动转写请先用 Skill 在本地备课。</p><form id="own">
+<label>名称<input name="title" required maxlength="60"></label><label>录音<input type="file" name="audio" accept="audio/*" required></label><label>字幕（选填）<input type="file" name="subs" accept=".srt,.vtt"></label>
+<textarea name="text" aria-label="短录音原文" placeholder="没有字幕时，请在这里粘贴原文，作为一段练习" maxlength="1500"></textarea>
+<label>难度<select name="difficulty"><option>起步</option><option>基础</option><option>进阶</option><option>挑战</option></select></label>
+<button class="accent">保存到我的浏览器</button></form><p id="importStatus" role="status"></p><div id="mine"></div></details>
+<details><summary>隐私与反馈</summary><p>课程进度、个人音频与录音只存在当前浏览器。清理数据、换设备或换浏览器可能丢失记录。请在课程页备份并单独保留导入的原文件。使用 WorkBuddy 对话时，请自行决定是否提供文字，聊天内容按其服务规则处理。</p>
+<p>本工具由 Loki 独立制作，参考尚雯婕公开分享的经验，未获本人背书。各篇出处见课程页。</p>
+<textarea id="feedback" aria-label="反馈" placeholder="哪一篇、第几段、使用什么设备，遇到了什么？请勿填写个人隐私。"></textarea>
+<button id="feedbackSave">导出反馈</button><p>不会自动发送。可将文字或文件交给邀请你试用的人。</p></details>
+</section>
+  </main>
+  <script src="catalog.js"></script>
+  <script src="room.js"></script><script src="room-ui.js?v=1216u2"></script>
+  <script src="library-ui.js?v=1216s1"></script><script src="check.js?v=1216s1"></script><script src="home.js?v=1216u2"></script><script src="private.js?v=1216s1"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+# Loki 英语精听练习室
+
+[直接练习 · 国内](https://hiloki.cn/english/) · [海外](https://hiloki.ai/english/) · [下载源码 ZIP](https://github.com/loki2046-mao/loki-english-room/archive/refs/heads/main.zip)
+
+参考尚雯婕分享的语言学习方法制作的独立练习工具。先盲听，听不清的一串词留一个空，交卷后再对照。练完可以复听、复习错句和默写。
+
+## 在电脑上用自己的材料练
+
+解压后在仓库根目录运行 `python3 -m http.server 8000 --bind 127.0.0.1`，打开 http://127.0.0.1:8000/ 。选一段有权使用的录音，附上 SRT/VTT 字幕，或为短录音粘贴原文。保存后点课程名开始。音频和记录保存在当前浏览器，清理数据前请备份。
+
+也可将包含 SKILL.md 的整个文件夹作为本地 Skill 导入支持的客户端，告诉它「打开 Loki 英语精听练习室，我想拿自己的录音练听写」。
+
+## 开发说明
+
+这里公开的是 2.3.3 练习程序和 Skill 源码，不附第三方音频、图片和整课文稿。想用 30 篇现成课程请打开上面的网页版。
+
+- 自带材料入口在 formal/library.html，导入逻辑在 formal/private.js，练习页在 formal/index.html。
+- formal/check.js 处理缩写、留空与比对，formal/recall.js 负责复习与默写。运行 `node test.cjs` 测试。
+- formal/library-full.html、full-version.md、开始使用.md、studio、scripts 和 regression.cjs 保留完整版实现与开发资料。内置课排课、建库和全量回归需要另备课程库，空目录不能直接运行这些功能。
+
+作者 [赛博小熊猫 Loki](https://hiloki.cn/)

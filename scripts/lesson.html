@@ -1,0 +1,22 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>@TITLE@</title>
+<style>body{font:18px/1.65 system-ui;color:#183138;background:#f7f5ed;max-width:640px;margin:7vh auto;padding:0 20px}audio,textarea{width:100%}textarea{box-sizing:border-box;min-height:100px;padding:12px;font:inherit}button{padding:9px 14px;margin:5px 5px 5px 0;font:inherit}blockquote{margin:12px 0;padding:14px;background:white}small{display:block}</style>
+<h1>@TITLE@</h1><h2 id="stage"></h2><p id="instruction"></p><audio id="player" controls src="@AUDIO@"></audio><small id="count"></small><blockquote id="source" hidden>@TEXT@</blockquote>
+<label id="label" for="draft"></label><textarea id="draft"></textarea><button id="show"></button><button id="advance"></button><p><button id="backup">导出进度</button><button id="restore">恢复进度</button><input type="file" id="file" hidden accept=".json"></p><small id="message"></small>
+<script>
+const key='shang-@KEY@', names=['盲听听写','核对原文','重听再默写','精读理解','跟读模仿','脱稿背诵','本段完成'];
+const tips=['播放原声，自己写。听不出的地方留个问号，可以反复听。','比较原文和听写，找出最想重新听清的一处。','合上原文，再听再写。仍有疑问可以返回核对。','自己查词，解释这句话的意思。','逐句跟读，对照停顿、重音和速度。','脱稿背诵，再播放原声核对节奏和语速。','向学习助手报告本段完成，接着练下一段。'];
+const buttons=['写完了，核对原文','收起原文，重新听写','听写完全 OK，进入理解','理解 OK，进入跟读','跟读 OK，进入背诵','背诵 OK，完成本段'];
+const $=id=>document.getElementById(id);
+let s={key,step:0,plays:0,notes:Array(7).fill('')};
+function valid(v){return v&&v.key===key&&Number.isInteger(v.step)&&v.step>=0&&v.step<=6&&Number.isInteger(v.plays)&&v.plays>=0&&Array.isArray(v.notes)&&v.notes.length===7&&v.notes.every(x=>typeof x==='string')}
+try{const v=JSON.parse(localStorage.getItem(key));if(valid(v))s=v}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('message').textContent='当前浏览器无法保存，请导出进度。'}}
+function render(){const i=s.step;$('stage').textContent=names[i];$('instruction').textContent=tips[i];$('source').hidden=![1,3,4].includes(i);$('count').textContent='完整播至结尾 '+s.plays+' 次';$('draft').value=s.notes[i];$('label').textContent=['我的听写','我的第一稿','重新默写','查词与理解笔记','跟读笔记','背诵笔记','本段回顾'][i];$('show').hidden=![0,2].includes(i);$('show').textContent='听不出来了，查看本段原文';$('advance').hidden=i===6;$('advance').textContent=buttons[i]||'';}
+function go(i){if(i===1)s.notes[1]=s.notes[s.step];s.step=i;save();render()}
+$('player').onended=()=>{s.plays++;save();render()};
+$('draft').oninput=e=>{s.notes[s.step]=e.target.value;save()};
+$('show').onclick=()=>go(1);$('advance').onclick=()=>go(s.step+1);
+$('backup').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.download='学习进度.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+$('restore').onclick=()=>$('file').click();$('file').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(!valid(v))throw Error();s=v;save();render()}catch{$('message').textContent='请选择本段导出的进度文件。'}};
+render();
+</script></html>
