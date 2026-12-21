@@ -184,3 +184,14 @@ footer{font-family:var(--serif)}
  #learn.writing #restart,#reviewRows:has(#reviewDraft) #restart{display:none}
  .writingTools .repeatSegment{min-width:50px}
 }
+
+/* Personal video uses exactly the existing dictation range controls. */
+.studyClock{font-size:13px;color:var(--muted);padding:8px 0;margin-bottom:10px;font-variant-numeric:tabular-nums}
+.lessonVideo{display:block;width:100%;max-width:100%;max-height:50vh;background:#151515;border-radius:10px;object-fit:contain}
+#deck.videoDeck #audio{grid-column:1/-1;grid-row:1}
+#deck.videoDeck .deckTop{grid-row:2}
+#deck.videoDeck #wave{grid-row:2;height:32px}
+#deck.videoDeck .transport{grid-row:2}
+#deck.videoDeck .playSettings{grid-row:3}
+@media(max-width:640px){#deck.videoDeck .transport{grid-row:3}#deck.videoDeck .playSettings{grid-row:4}}
+.lessonVideo[hidden]{display:none}

@@ -81,6 +81,15 @@ planHint.style.cssText='font-size:14px;color:var(--accent);margin:8px 0';
 $('learn').prepend(planHint);
 const row = () => state.rows[state.index];
 const currentPhase = () => phases.indexOf(state.phase);
+const video=lesson.mediaType==='video';
+if(video){
+ for(const id of ['audio','recallAudio']){
+  const old=$(id),player=document.createElement('video');
+  player.id=id;player.preload='metadata';player.playsInline=true;player.controls=id==='recallAudio';
+  player.className='lessonVideo';old.replaceWith(player);
+ }
+ $('deck').classList.add('videoDeck');
+}
 const audio = $('audio');
 if(audio.getAttribute('src')!==lesson.audioUrl)audio.src=lesson.audioUrl;
 $('learn').dataset.illustrated=String(challenger);
@@ -180,6 +189,7 @@ $('play').disabled=$('restart').disabled=false;
 $('play').onclick=()=>startAudio();$('restart').onclick=()=>startAudio(true);
 const syncRate=bindPace($('rate'),audio,params.get('pace'));
 const syncRecallRate=bindPace($('recallRate'),$('recallAudio'),params.get('pace'));
+StudyTime.start({enabled:()=>view==='learn'||view==='review',playing:()=>[audio,$('recallAudio'),$('voice')].some(p=>!p.paused&&!p.ended&&p.readyState>=2)});
 function addText(parent, tag, text, cls=''){const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;parent.append(el);return el;}
 function btn(parent,text,fn){const el=addText(parent,'button',text);el.onclick=fn;return el;}
 function norm(s){return s.toLowerCase().replace(/[’‘]/g,"'").replace(/[^\p{L}\p{N}']/gu,'');}
@@ -205,7 +215,7 @@ function explainCheck(box, typed, expected, result) {
  if(result.uncompared)addText(box,'h3',title);
  addText(box,'p','你的听写　'+(typed.trim() || '（整段留空）'),'entry');
  if(result.uncompared){addText(box,'p','这份输入超过单段核对范围，请对照本段原文或缩短后重新提交。');return;}
- const explain=()=>coaching(box,result,expected,view==='review'?reviewIndex:state.index,lesson,stopAudio);
+ const explain=()=>coaching(box,result,expected,view==='review'?reviewIndex:state.index,lesson,stopAudio,typed);
  if (result.blankOnly) {
   explain();return;
  } else {

@@ -2,3 +2,22 @@ const assert=require('node:assert/strict'),{compare}=require('./formal/check.js'
 assert(compare("Who's your friend?", "Who is your friend?").matches);
 assert(!compare("Hey pig","Hey Pete").matches);
 assert.equal(compare("We ___ back.","We will come back.").gaps[0].expected,"will come");
+
+const M=require('./formal/media-tools.js'),T=require('./formal/study-time.js');
+assert(M.isVideo({name:'clip.mp4',type:'video/mp4'}));
+assert(!M.isVideo({name:'voice.m4a',type:'audio/mp4'}));
+const segments=M.groupWords([{text:'Hello',timestamp:[0,.4]},{text:'my',timestamp:[.5,.6]},{text:'friend.',timestamp:[.6,1]},{text:'Good',timestamp:[2.2,2.4]},{text:'morning!',timestamp:[2.4,3]}],3);
+assert.deepEqual(segments,[{start:0,end:1,text:'Hello my friend.'},{start:2.2,end:3,text:'Good morning!'}]);
+assert.deepEqual(M.parse(M.toSrt(segments),3),segments);
+assert.throws(()=>M.parse('1\n00:00:00,000 --> 00:00:10,000\nHi',3));
+assert.throws(()=>M.groupWords([],3));
+const now=new Date(2026,11,21,12).getTime();
+assert.deepEqual(T.totals({'2026-12-21':60000,'2026-12-15':120000,'2026-12-14':180000},now),{today:60000,week:180000,total:360000});
+assert.equal(T.format(3661000),'1 小时 1 分 1 秒');
+const {buildCoachPrompt}=require('./formal/coach.js');
+const prompt=buildCoachPrompt('I come from China.','from','I come ___ China.');
+assert(prompt.includes('英文原句：I come from China.'));
+assert(prompt.includes('重点：from'));
+assert(prompt.includes('我的听写：I come ___ China.'));
+assert(prompt.includes('暂时不公布答案'));
+console.log('Dictation, media subtitles, learning time and ChatGPT coach tests passed.');
