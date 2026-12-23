@@ -1,7 +1,7 @@
 'use strict';
 (async()=>{
  const id=new URLSearchParams(location.search).get('lesson'),$=s=>document.getElementById(s);
- function run(){const s=document.createElement('script');s.src='app.js?v=media1';s.onerror=()=>{$('play').disabled=false;$('play').textContent='重新加载';$('play').onclick=()=>location.reload()};document.body.append(s)}
+ function run(){const s=document.createElement('script');s.src='app.js?v=integrated1';s.onerror=()=>{$('play').disabled=false;$('play').textContent='重新加载';$('play').onclick=()=>location.reload()};document.body.append(s)}
  if($('learn')){
   window.COURSE_CATALOG=[];
   if(!id?.startsWith('personal-')){
@@ -61,9 +61,11 @@
   try{
    if(!file?.size||file.size>100*1024*1024||subs.size>2000000)throw Error('媒体需小于 100 MB，字幕需小于 2 MB。');
    const title=f.get('title').trim();if(!title)throw Error('请填写名称。');
-   const video=MediaTools.isVideo(file),mediaType=video?'video':'audio';
+   const video=MediaTools.isVideo(file);
    status.textContent='正在读取素材…';
-   const duration=await MediaTools.metadata(file,video);
+   const {duration,hasVideo}=await MediaTools.metadata(file,video,true);
+   const mediaType=hasVideo?'video':'audio';
+   status.textContent='已读取 '+Math.floor(duration/60)+' 分 '+Math.round(duration%60)+' 秒 · '+(hasVideo?'视频':'音频');
    const automatic=!subs.size&&!t;
    const segments=subs.size?MediaTools.parse(await subs.text(),duration):t?[{start:0,end:duration,text:t}]:await MediaTools.transcribe(file,video,duration,msg=>status.textContent=msg);
    status.textContent='已读取 '+timeLabel(duration)+'，正在保存 '+segments.length+' 段…';
