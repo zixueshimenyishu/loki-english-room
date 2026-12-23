@@ -21,18 +21,22 @@
 ### 自动字幕与时长统计
 
 - 自动转写采用 Transformers.js（3.8.1）及 Whisper tiny.en，首次使用需联网从 CDN 和 Hugging Face 下载识别模型；后续推理在浏览器本地运行，无需 API Key，媒体不上传。机器字幕可能出错，请自行复听核对。
-- 自动识别支持 20 分钟以内的英文素材。建议使用 MP3、WAV 或 H.264/AAC MP4；部分视频格式需按原速提取音轨，处理时保持页面打开。设备或网络受限时可继续导入 SRT/VTT。
+- 自动识别支持 60 分钟以内的英文素材。分批识别并保留原文件时间戳，全部批次处理完成才保存课程。建议使用 MP3、WAV 或 H.264/AAC MP4；部分视频格式需按原速提取音轨，处理时保持页面打开。设备或网络受限时可继续导入 SRT/VTT。
 - 导入页显示今日、最近 7 天与累计有效学习时长，练习页实时更新。仅统计有焦点且在前台的练习页中播放或最近 60 秒内有操作的时间；不会把后台闲置时间计入。数据保存在同一浏览器的本地存储。
 - 核对原文后展开讲解区，可点击「复制问题并打开 ChatGPT」，复制当前英文、个人听写稿、疑难词及逐句讲解要求，在现有 ChatGPT 账号中粘贴并发送。无需 API Key；未点击和发送前不会自动提交学习材料。
 
 也可将包含 SKILL.md 的整个文件夹作为本地 Skill 导入支持的客户端，告诉它「打开 Loki 英语精听练习室，我想拿自己的录音练听写」。
+
+### 逐句精听与口语教练
+
+从个人素材库点击「精听 + 口语练习」进入教练页：逐句听写、错词核对、录音或上传跟读、共享时间轴波形、学习笔记和进度续练。波形用于观察节奏，不是发音评分；ChatGPT 讲解需复制请求后自行发送。数据仅保存在当前浏览器。
 
 ## 开发说明
 
 这里公开的是 2.3.3 练习程序和 Skill 源码，不附第三方音频、图片和整课文稿。想用 30 篇现成课程请打开上面的网页版。
 
 - 自带材料入口在 formal/library.html，导入逻辑在 formal/private.js，练习页在 formal/index.html。
-- formal/check.js 处理缩写、留空与比对，formal/recall.js 负责复习与默写。运行 `node test.cjs` 测试。
+- formal/check.js 处理缩写、留空与比对，formal/recall.js 负责复习与默写。运行 `node test.cjs` 与 `node coach-unit-test.cjs` 测试；浏览器验收可运行 `node speaking-coach-browser-test.cjs`（需 Playwright 和 Chromium）。
 - formal/library-full.html、full-version.md、开始使用.md、studio、scripts 和 regression.cjs 保留完整版实现与开发资料。内置课排课、建库和全量回归需要另备课程库，空目录不能直接运行这些功能。
 
 作者 [赛博小熊猫 Loki](https://hiloki.cn/)
@@ -40,3 +44,4 @@
 ## 开源许可
 
 本仓库的原创代码和文档采用 [MIT 许可证](LICENSE)。第三方课程音频、图片及文稿不在授权范围内。
+

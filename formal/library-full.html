@@ -94,7 +94,7 @@
 <section class="extras">
 <details><summary>我的周报</summary><div id="report"></div><button id="downloadReport">保存周报</button></details>
 <p>今日 <strong data-study="today">0 分 0 秒</strong> · 近 7 天 <strong data-study="week">0 分 0 秒</strong> · 累计 <strong data-study="total">0 分 0 秒</strong></p><details id="importer"><summary>导入自己的音频 / 视频</summary><p>选择有权使用的英文音频或视频，无需字幕即可自动识别并生成 SRT。也可上传 SRT / VTT 或粘贴短素材的准确原文。</p><form id="own">
-<label>名称<input name="title" required maxlength="60"></label><label>音频或视频<input type="file" name="audio" accept="audio/*,video/*,.mp4,.m4v,.mov,.webm,.wav,.mp3,.m4a" required></label><small>自动字幕：首次联网下载识别模型，之后在设备上运行；媒体不会上传。自动识别限 20 分钟以内，媒体不超过 100 MB。</small><label>字幕（选填）<input type="file" name="subs" accept=".srt,.vtt"></label>
+<label>名称<input name="title" required maxlength="60"></label><label>音频或视频<input type="file" name="audio" accept="audio/*,video/*,.mp4,.m4v,.mov,.webm,.wav,.mp3,.m4a" required></label><small>自动字幕：首次联网下载识别模型，之后在设备上运行；媒体不会上传。自动识别限 60 分钟以内，媒体不超过 100 MB。</small><label>字幕（选填）<input type="file" name="subs" accept=".srt,.vtt"></label>
 <textarea name="text" aria-label="短录音原文" placeholder="选填：短原文。两项字幕来源都留空时自动识别" maxlength="1500"></textarea>
 <label>难度<select name="difficulty"><option>起步</option><option>基础</option><option>进阶</option><option>挑战</option></select></label>
 <button class="accent">生成字幕并保存</button></form><p id="importStatus" role="status"></p><div id="mine"></div></details>
@@ -106,6 +106,6 @@
   </main>
   <script src="catalog.js"></script>
   <script src="room.js"></script><script src="room-ui.js?v=1216u2"></script>
-  <script src="library-ui.js?v=1216s1"></script><script src="check.js?v=1216s1"></script><script src="home.js?v=1216u2"></script><script src="media-tools.js"></script><script src="study-time.js"></script><script src="private.js?v=media1"></script>
+  <script src="library-ui.js?v=1216s1"></script><script src="check.js?v=1216s1"></script><script src="home.js?v=1216u2"></script><script src="media-tools.js?v=integrated1"></script><script src="study-time.js"></script><script src="private.js?v=integrated1"></script>
 </body>
 </html>

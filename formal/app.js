@@ -478,7 +478,7 @@ function go(phase,index=0){state.phase=phase;state.index=index;save();render();}
 function submitAttempt(mark=false){
  $('draft').blur();
  const x=row(),result=DictationCheck.compare(x.draft,lines[state.index].text);
- x.mayPass=x.mode==='rewrite' && x.plays>x.rewriteStart && !!x.draft.trim() && !result.blankOnly;
+ x.mayPass=(lesson.personal&&result.matches&&!!x.draft.trim()) || (x.mode==='rewrite' && x.plays>x.rewriteStart && !!x.draft.trim() && !result.blankOnly);
  if(!result.matches&&!result.uncompared)flagged(state.index);
  x.attempts.push({plays:x.plays,text:x.draft,time:new Date().toISOString()});x.draft='';
  if(mark)flagged(state.index);x.mode='compare';x.comparedOn=localDate();save();render();revealInViewport($('ref'));
@@ -683,3 +683,4 @@ window.addEventListener('pageshow',()=>{refreshDay();if(view==='learn'&&state.ro
 window.addEventListener('focus',refreshDay);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDay();});
 })();
+
