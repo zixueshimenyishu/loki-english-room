@@ -1,5 +1,6 @@
 'use strict';
 (function(root){
+ const MAX_DURATION=3600,MAX_SEGMENTS=2500;
  function isVideo(file){return /^video\//i.test(file.type)||/\.(mp4|m4v|mov|webm|ogv|mkv)$/i.test(file.name||'')&&!/^audio\//i.test(file.type)}
  function stamp(t){
   const ms=Math.round(t*1000),pad=(n,w=2)=>String(n).padStart(w,'0');
@@ -17,7 +18,7 @@
    if(!text||text.length>1500||!(start>=(rows.at(-1)?.end||0)&&boundedEnd>start&&end<=duration+.1))throw Error('请检查字幕第 '+(rows.length+1)+' 条的文字、起止时间或重叠。');
    rows.push({start,end:boundedEnd,text});
   }
-  if(!rows.length||rows.length>500)throw Error('需要 1–500 条带时间码的 SRT 或 VTT 字幕。');
+  if(!rows.length||rows.length>MAX_SEGMENTS)throw Error('需要 1–2500 条带时间码的 SRT 或 VTT 字幕。');
   return rows;
  }
  // Convert word-level Whisper timestamps to short, non-overlapping dictation cues.
@@ -41,15 +42,15 @@
   }
   flush();
   if(!rows.length)throw Error('没有识别到可用的英文语音，请换一段清晰材料或提供字幕。');
-  if(rows.length>500)throw Error('识别出的片段超过 500 段，请拆分素材后再导入。');
+  if(rows.length>MAX_SEGMENTS)throw Error('识别出的片段超过 2500 段，请拆分素材后再导入。');
   return rows;
  }
- function metadata(file,video){
+ function metadata(file,video,details=false){
   const u=URL.createObjectURL(file),el=document.createElement(video?'video':'audio');
   return new Promise((resolve,reject)=>{
    let done=false;
-   const finish=(err)=>{if(done)return;done=true;clearTimeout(timer);const duration=el.duration;el.onloadedmetadata=el.onerror=null;el.removeAttribute('src');el.load();URL.revokeObjectURL(u);
-    if(err)reject(err);else if(!Number.isFinite(duration)||duration<=0)reject(Error('无法读取素材时长。'));else resolve(duration)};
+   const finish=(err)=>{if(done)return;done=true;clearTimeout(timer);const duration=el.duration,hasVideo=video&&el.videoWidth>0&&el.videoHeight>0;el.onloadedmetadata=el.onerror=null;el.removeAttribute('src');el.load();URL.revokeObjectURL(u);
+    if(err)reject(err);else if(!Number.isFinite(duration)||duration<=0)reject(Error('无法读取素材时长。'));else resolve(details?{duration,hasVideo}:duration)};
    const timer=setTimeout(()=>finish(Error('读取媒体信息超时。')),20000);
    el.preload='metadata';el.onloadedmetadata=()=>finish();el.onerror=()=>finish(Error('当前浏览器无法播放该媒体，请换 MP3、WAV 或 MP4（H.264/AAC）。'));el.src=u;
   });
@@ -95,15 +96,16 @@
   }finally{el.pause();el.removeAttribute('src');el.load();processor.disconnect();source.disconnect();gain.disconnect();URL.revokeObjectURL(u);await context.close();}
  }
  async function transcribe(file,video,duration,status){
-  if(duration>1200)throw Error('自动字幕暂支持 20 分钟以内的素材，请先拆分，或上传已有字幕。');
+  if(duration>MAX_DURATION)throw Error('自动字幕暂支持 60 分钟以内的素材，请先拆分，或上传已有字幕。');
   if(location.protocol==='file:')throw Error('自动字幕需要通过本地网页服务器或 HTTPS 打开；请按 README 启动，或提供字幕。');
   let pcm;status('正在本地读取音轨…');
   try{pcm=await decode(file)}catch(err){if(!video)throw Error('当前浏览器无法解码此音频，请换 MP3 或 WAV。');pcm=await capture(file,video,duration,status)}
   if(!pcm.length||!pcm.some(x=>Math.abs(x)>.001))throw Error('音轨为空或没有可识别的声音。');
+  if(Math.abs(pcm.length/16000-duration)>Math.max(2,duration*.015))throw Error('提取的音轨时长与原文件不符，未保存不完整的字幕。请重试或转换成 MP3。');
   status('正在加载本地识别模型，首次需联网下载…');
   if(!window.Worker)throw Error('当前浏览器不支持后台识别，请提供字幕。');
   return new Promise((resolve,reject)=>{
-   const worker=new Worker(new URL('transcribe-worker.js',location.href),{type:'module'});
+   const worker=new Worker(new URL('transcribe-worker.js?v=long1',location.href),{type:'module'});
    let timer;
    const finish=(err,rows)=>{clearTimeout(timer);worker.terminate();if(err)reject(err);else resolve(rows)};
    const deadline=()=>{clearTimeout(timer);timer=setTimeout(()=>finish(Error('转写长时间无响应，请重试或使用手动字幕。')),10*60*1000)};
@@ -112,11 +114,12 @@
     const m=e.data;deadline();
     if(m.type==='status')status(m.text);
     if(m.type==='error')finish(Error(m.text));
-    if(m.type==='result'){try{finish(null,groupWords(m.chunks,duration))}catch(err){finish(err)}}
+    if(m.type==='result'){try{if(m.processedSamples!==expectedSamples)throw Error('转写没有覆盖完整音轨，请重试。');finish(null,groupWords(m.chunks,duration))}catch(err){finish(err)}}
    };
-   deadline();worker.postMessage({pcm},[pcm.buffer]);
+   const expectedSamples=pcm.length;deadline();worker.postMessage({pcm},[pcm.buffer]);
   });
  }
- const api={isVideo,stamp,toSrt,parse,groupWords,metadata,transcribe};
+ const api={MAX_DURATION,MAX_SEGMENTS,isVideo,stamp,toSrt,parse,groupWords,metadata,transcribe};
  if(typeof module!=='undefined')module.exports=api;else root.MediaTools=api;
 })(typeof window==='undefined'?globalThis:window);
+

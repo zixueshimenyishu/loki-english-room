@@ -1,7 +1,7 @@
 'use strict';
 (async()=>{
  const id=new URLSearchParams(location.search).get('lesson'),$=s=>document.getElementById(s);
- function run(){const s=document.createElement('script');s.src='app.js?v=media1';s.onerror=()=>{$('play').disabled=false;$('play').textContent='重新加载';$('play').onclick=()=>location.reload()};document.body.append(s)}
+ function run(){const s=document.createElement('script');s.src='app.js?v=long1';s.onerror=()=>{$('play').disabled=false;$('play').textContent='重新加载';$('play').onclick=()=>location.reload()};document.body.append(s)}
  if($('learn')){
   window.COURSE_CATALOG=[];
   if(!id?.startsWith('personal-')){
@@ -41,7 +41,7 @@
   $('mine').replaceChildren();
   for(const c of await action('getAll')){
    const div=document.createElement('div'),a=document.createElement('a'),b=document.createElement('button');
-   a.href='index.html?lesson='+c.id+'&start=1';a.textContent=c.title+' · '+(c.mediaType==='video'?'视频':'音频')+' · '+c.segmentCount+' 段 · 去练习 →';
+   a.href='index.html?lesson='+c.id+'&start=1';a.textContent=c.title+' · '+(c.mediaType==='video'?'视频':'音频')+' · '+Math.floor(c.duration/60)+' 分 '+Math.floor(c.duration%60)+' 秒 · '+c.segmentCount+' 段 · 去练习 →';
    b.textContent='移除';b.onclick=async()=>{
     if(!confirm('将移除这篇的本地原声和文字。请先保存原始文件和进度备份。'))return;
     await action('delete',c.id);await render()
@@ -59,9 +59,11 @@
   try{
    if(!file?.size||file.size>100*1024*1024||subs.size>2000000)throw Error('媒体需小于 100 MB，字幕需小于 2 MB。');
    const title=f.get('title').trim();if(!title)throw Error('请填写名称。');
-   const video=MediaTools.isVideo(file),mediaType=video?'video':'audio';
+   const video=MediaTools.isVideo(file);
    status.textContent='正在读取素材…';
-   const duration=await MediaTools.metadata(file,video);
+   const {duration,hasVideo}=await MediaTools.metadata(file,video,true);
+   const mediaType=hasVideo?'video':'audio';
+   status.textContent='已读取 '+Math.floor(duration/60)+' 分 '+Math.round(duration%60)+' 秒 · '+(hasVideo?'视频':'音频');
    const automatic=!subs.size&&!t;
    const segments=subs.size?MediaTools.parse(await subs.text(),duration):t?[{start:0,end:duration,text:t}]:await MediaTools.transcribe(file,video,duration,msg=>status.textContent=msg);
    status.textContent='正在保存课程…';
@@ -72,3 +74,4 @@
  };
  try{await render()}catch{status.textContent='当前浏览器不支持本地素材保存。'}
 })();
+
