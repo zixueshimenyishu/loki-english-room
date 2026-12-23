@@ -11,6 +11,14 @@ assert.deepEqual(segments,[{start:0,end:1,text:'Hello my friend.'},{start:2.2,en
 assert.deepEqual(M.parse(M.toSrt(segments),3),segments);
 assert.throws(()=>M.parse('1\n00:00:00,000 --> 00:00:10,000\nHi',3));
 assert.throws(()=>M.groupWords([],3));
+// Simulate 30 minutes of word timestamps including the first and last sentence.
+const longChunks=Array.from({length:600},(_,i)=>[{text:'Time',timestamp:[i*3,i*3+.3]},{text:'to',timestamp:[i*3+.4,i*3+.6]},{text:'practice.',timestamp:[i*3+.7,i*3+1.2]}]).flat();
+const long=M.groupWords(longChunks,1800);
+assert.equal(long.length,600);
+assert.equal(long[0].start,0);
+assert.ok(long.at(-1).end>1798);
+assert.deepEqual(M.parse(M.toSrt(long),1800),long);
+assert.ok(compare('Time practice','Time to practice.').missing.includes('to'));
 const now=new Date(2026,11,21,12).getTime();
 assert.deepEqual(T.totals({'2026-12-21':60000,'2026-12-15':120000,'2026-12-14':180000},now),{today:60000,week:180000,total:360000});
 assert.equal(T.format(3661000),'1 小时 1 分 1 秒');

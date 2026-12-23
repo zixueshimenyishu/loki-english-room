@@ -37,11 +37,12 @@
   return run()
  }
  const status=$('importStatus');
+ const timeLabel=t=>Math.floor(t/60)+'分'+String(Math.floor(t%60)).padStart(2,'0')+'秒';
  const render=async()=>{
   $('mine').replaceChildren();
   for(const c of await action('getAll')){
    const div=document.createElement('div'),a=document.createElement('a'),b=document.createElement('button');
-   a.href='index.html?lesson='+c.id+'&start=1';a.textContent=c.title+' · '+(c.mediaType==='video'?'视频':'音频')+' · '+c.segmentCount+' 段 · 去练习 →';
+   a.href='index.html?lesson='+c.id+'&start=1';a.textContent=c.title+' · '+(c.mediaType==='video'?'视频':'音频')+' · '+timeLabel(c.duration)+' · '+c.segmentCount+' 段 · 去练习 →';
    b.textContent='移除';b.onclick=async()=>{
     if(!confirm('将移除这篇的本地原声和文字。请先保存原始文件和进度备份。'))return;
     await action('delete',c.id);await render()
@@ -65,10 +66,10 @@
    const duration=await MediaTools.metadata(file,video);
    const automatic=!subs.size&&!t;
    const segments=subs.size?MediaTools.parse(await subs.text(),duration):t?[{start:0,end:duration,text:t}]:await MediaTools.transcribe(file,video,duration,msg=>status.textContent=msg);
-   status.textContent='正在保存课程…';
+   status.textContent='已读取 '+timeLabel(duration)+'，正在保存 '+segments.length+' 段…';
    const id='personal-'+Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-');
    await action('add',{id,personal:true,fullAudio:id,title,level:f.get('difficulty'),segments,segmentCount:segments.length,duration,blob:file,mediaType,source:automatic?'个人导入 · 机器生成字幕，请复听核对':'个人导入 · 文字请自行核对'});
-   status.textContent=automatic?'已自动生成 '+segments.length+' 段字幕并保存。可直接练习或下载 SRT，机器字幕可能有误。':'已保存。点击下方标题开始听写。';e.target.reset();await render()
+   status.textContent=automatic?'已导入 '+timeLabel(duration)+'，自动生成 '+segments.length+' 段字幕并保存。可直接练习或下载 SRT，机器字幕可能有误。':'已保存。点击下方标题开始听写。';e.target.reset();await render()
   }catch(err){status.textContent=err instanceof Error?err.message:'无法保存，请检查浏览器存储空间和隐私设置。'}finally{submit.disabled=false;}
  };
  try{await render()}catch{status.textContent='当前浏览器不支持本地素材保存。'}
