@@ -31,12 +31,16 @@
 
 从个人素材库点击「精听 + 口语练习」进入教练页：逐句听写、错词核对、录音或上传跟读、共享时间轴波形、学习笔记和进度续练。波形用于观察节奏，不是发音评分；ChatGPT 讲解需复制请求后自行发送。数据仅保存在当前浏览器。
 
+### 逐句精读
+
+从教练页选择「直接精读」或提交听写后进入模块。按相邻字幕标点尝试拼接被截断的句子，标记精读文本的生词、独立尝试中文句意，再复制精读请求并打开 ChatGPT；把 ChatGPT 返回的 JSON 导入后，显示中文参考翻译（默认隐藏）、意群、语法、词汇、固定搭配与可迁移句型。讲解、个人理解和自评随句保存，也会包含在本课记录导出中。没有接入收费 API，讲解须手动导入；机器字幕和生成讲解均可能出错。
+
 ## 开发说明
 
 这里公开的是 2.3.3 练习程序和 Skill 源码，不附第三方音频、图片和整课文稿。想用 30 篇现成课程请打开上面的网页版。
 
 - 自带材料入口在 formal/library.html，导入逻辑在 formal/private.js，练习页在 formal/index.html。
-- formal/check.js 处理缩写、留空与比对，formal/recall.js 负责复习与默写。运行 `node test.cjs` 与 `node coach-unit-test.cjs` 测试；浏览器验收可运行 `node speaking-coach-browser-test.cjs`（需 Playwright 和 Chromium）。
+- formal/check.js 处理缩写、留空与比对，formal/recall.js 负责复习与默写。运行 `node test.cjs` 与 `node coach-unit-test.cjs`、`node reading-unit-test.cjs` 测试；浏览器验收可运行 `node speaking-coach-browser-test.cjs`（需 Playwright 和 Chromium）。
 - formal/library-full.html、full-version.md、开始使用.md、studio、scripts 和 regression.cjs 保留完整版实现与开发资料。内置课排课、建库和全量回归需要另备课程库，空目录不能直接运行这些功能。
 
 作者 [赛博小熊猫 Loki](https://hiloki.cn/)
