@@ -50,7 +50,8 @@
     const url=URL.createObjectURL(new Blob([MediaTools.toSrt(c.segments)],{type:'application/x-subrip;charset=utf-8'})),link=document.createElement('a');
     link.href=url;link.download=c.title+'.srt';link.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
    };
-   div.append(a,document.createElement('br'),saveSrt,b);$('mine').append(div);
+   const coach=document.createElement('a');coach.href='coach.html?lesson='+encodeURIComponent(c.id);coach.textContent='精听 + 口语练习 →';
+   div.append(a,document.createElement('br'),coach,document.createElement('br'),saveSrt,b);$('mine').append(div);
   }
  };
  $('own').onsubmit=async e=>{
@@ -72,3 +73,4 @@
  };
  try{await render()}catch{status.textContent='当前浏览器不支持本地素材保存。'}
 })();
+
