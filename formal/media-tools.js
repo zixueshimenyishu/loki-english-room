@@ -17,7 +17,7 @@
    if(!text||text.length>1500||!(start>=(rows.at(-1)?.end||0)&&boundedEnd>start&&end<=duration+.1))throw Error('请检查字幕第 '+(rows.length+1)+' 条的文字、起止时间或重叠。');
    rows.push({start,end:boundedEnd,text});
   }
-  if(!rows.length||rows.length>500)throw Error('需要 1–500 条带时间码的 SRT 或 VTT 字幕。');
+  if(!rows.length||rows.length>1500)throw Error('需要 1–1500 条带时间码的 SRT 或 VTT 字幕。');
   return rows;
  }
  // Convert word-level Whisper timestamps to short, non-overlapping dictation cues.
@@ -41,7 +41,7 @@
   }
   flush();
   if(!rows.length)throw Error('没有识别到可用的英文语音，请换一段清晰材料或提供字幕。');
-  if(rows.length>500)throw Error('识别出的片段超过 500 段，请拆分素材后再导入。');
+  if(rows.length>1500)throw Error('识别出的片段超过 1500 段，请拆分素材后再导入。');
   return rows;
  }
  function metadata(file,video){
@@ -95,7 +95,7 @@
   }finally{el.pause();el.removeAttribute('src');el.load();processor.disconnect();source.disconnect();gain.disconnect();URL.revokeObjectURL(u);await context.close();}
  }
  async function transcribe(file,video,duration,status){
-  if(duration>1200)throw Error('自动字幕暂支持 20 分钟以内的素材，请先拆分，或上传已有字幕。');
+  if(duration>2100)throw Error('自动字幕暂支持 35 分钟以内的素材，请先拆分，或上传已有字幕。');
   if(location.protocol==='file:')throw Error('自动字幕需要通过本地网页服务器或 HTTPS 打开；请按 README 启动，或提供字幕。');
   let pcm;status('正在本地读取音轨…');
   try{pcm=await decode(file)}catch(err){if(!video)throw Error('当前浏览器无法解码此音频，请换 MP3 或 WAV。');pcm=await capture(file,video,duration,status)}
