@@ -14,16 +14,24 @@ self.onmessage=async({data})=>{
   try{
    const chunks=[],sampleRate=16000,windowSize=30*sampleRate;
    // Let Whisper handle overlapping windows within each 2-minute unit.
-   const batchSize=4*windowSize;
+   const batchSize=4*windowSize, overlap=5*sampleRate;
    for(let offset=0;offset<data.pcm.length;offset+=batchSize){
-    status('正在识别英文 '+Math.round(offset/data.pcm.length*100)+'%');
-    const output=await model(data.pcm.subarray(offset,Math.min(data.pcm.length,offset+batchSize)),{
+    const end=Math.min(data.pcm.length,offset+batchSize),from=Math.max(0,offset-overlap),to=Math.min(data.pcm.length,end+overlap);
+    status('正在识别第 '+(Math.floor(offset/batchSize)+1)+' / '+Math.ceil(data.pcm.length/batchSize)+' 批 · '+Math.round(offset/data.pcm.length*100)+'%');
+    const output=await model(data.pcm.subarray(from,to),{
      return_timestamps:'word',chunk_length_s:30,stride_length_s:5
     });
-    const shift=offset/sampleRate;
-    for(const c of output.chunks||[])chunks.push({text:c.text,timestamp:c.timestamp.map(t=>t==null?null:t+shift)});
+    const shift=from/sampleRate;
+    for(const c of output.chunks||[]){
+     if(c.timestamp?.[0]==null)continue;
+     const start=c.timestamp[0]+shift,finish=c.timestamp[1]==null?null:c.timestamp[1]+shift;
+     // Keep only words owned by this batch; overlap provides boundary context.
+     if(start>=offset/sampleRate && start<end/sampleRate)chunks.push({text:c.text,timestamp:[start,finish]});
+    }
    }
-   self.postMessage({type:'result',chunks});
+   status('音轨已完整处理，正在合并全部字幕…');
+   self.postMessage({type:'result',chunks,processedSamples:data.pcm.length});
   }finally{await model.dispose();}
  }catch(e){self.postMessage({type:'error',text:'识别失败：'+(e?.message||'未知错误')+'。可重试或使用已有字幕。'})}
 };
+
