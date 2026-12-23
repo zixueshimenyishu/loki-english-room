@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict');
+const {candidateLinks,samples,pauses}=require('./formal/coach-core.js');
+const {compare}=require('./formal/check.js');
+assert.deepEqual(candidateLinks('Pick it up.'),['Pick‿it','it‿up']);
+assert.deepEqual(candidateLinks('Hello world.'),[]);
+const rate=1000, data=new Float32Array(2000);
+for(let i=0;i<data.length;i++) data[i]=(i<300||i>=650&&i<1700)?Math.sin(i/3)*.4:0;
+const b={sampleRate:rate,duration:2,length:2000,numberOfChannels:1,getChannelData:()=>data};
+const a=samples(b,0,2);
+assert.equal(a.duration,2);
+const gaps=pauses(a);
+assert.equal(gaps.length,1);
+assert.ok(Math.abs(gaps[0][0]-.3)<.05&&Math.abs(gaps[0][1]-.65)<.05);
+assert.equal(samples(b,1,1.5).data.length,500);
+assert.deepEqual(pauses({rate,data:new Float32Array(1000)}),[]);
+assert.ok(compare('Pick up','Pick it up.').missing.includes('it'));
+assert.ok(compare('Pick it up','Pick it up.').matches);
+console.log('PASS: connected-speech candidates, true PCM sampling, internal pause detection, silence, and dictation comparison');
